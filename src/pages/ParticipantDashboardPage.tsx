@@ -1,0 +1,219 @@
+import React, { useEffect, useState } from 'react';
+import { motion } from 'framer-motion';
+import { Copy, Plus, Bell, Ticket as TicketIcon, CreditCard, UserCheck } from 'lucide-react';
+import { useAuth } from '@/contexts/AuthContext';
+import { supabase } from '@/lib/supabase';
+import { NotificationItem, Payment, Registration, Ticket } from '@/types/database';
+import { DigitalTicketCard } from '@/components/DigitalTicketCard';
+import { CountdownTimer } from '@/components/CountdownTimer';
+
+export const ParticipantDashboardPage: React.FC = () => {
+  const { user, profile } = useAuth();
+  const [registration, setRegistration] = useState<Registration | null>(null);
+  const [payment, setPayment] = useState<Payment | null>(null);
+  const [ticket, setTicket] = useState<Ticket | null>(null);
+  const [notifications, setNotifications] = useState<NotificationItem[]>([]);
+  const [invitations, setInvitations] = useState<any[]>([]);
+  const [companions, setCompanions] = useState<any[]>([]);
+  const [creatingInvite, setCreatingInvite] = useState(false);
+
+  const loadDashboard = async () => {
+    if (!user) return;
+    const [
+      { data: reg },
+      { data: pay },
+      { data: tkt },
+      { data: notifs },
+    ] = await Promise.all([
+      supabase.from('registrations').select('*').eq('profile_id', user.id).maybeSingle(),
+      supabase.from('payments').select('*').eq('profile_id', user.id).maybeSingle(),
+      supabase.from('tickets').select('*').eq('profile_id', user.id).maybeSingle(),
+      supabase.from('notifications').select('*').or(`profile_id.eq.${user.id},profile_id.is.null`).order('created_at', { ascending: false }).limit(8),
+    ]);
+
+    setRegistration(reg);
+    setPayment(pay);
+    setTicket(tkt);
+    if (notifs) setNotifications(notifs);
+
+    if (profile?.participant_type === 'student') {
+      const [{ data: invs }, { data: comps }] = await Promise.all([
+        supabase.from('invitations').select('*').eq('student_id', user.id).order('created_at', { ascending: false }),
+        supabase.from('attendees').select('id, invitation_code, profiles(full_name)').eq('invited_by_student_id', user.id),
+      ]);
+      if (invs) setInvitations(invs);
+      if (comps) setCompanions(comps);
+    }
+  };
+
+  useEffect(() => {
+    loadDashboard();
+  }, [user, profile]);
+
+  const handleGenerateInvite = async () => {
+    if (!user) return;
+    setCreatingInvite(true);
+    const code = 'BF27-' + Math.random().toString(36).substring(2, 7).toUpperCase();
+    await supabase.from('invitations').insert({
+      code,
+      student_id: user.id,
+      max_uses: 1,
+    });
+    setCreatingInvite(false);
+    loadDashboard();
+  };
+
+  const copyCode = (code: string) => {
+    navigator.clipboard.writeText(code);
+  };
+
+  const statusLabels: Record<string, string> = {
+    awaiting_validation: 'A aguardar validação',
+    pending: 'Pendente',
+    approved: 'Aprovada',
+    rejected: 'Rejeitada',
+    paid: 'Pago',
+    awaiting_confirmation: 'A aguardar confirmação',
+  };
+
+  return (
+    <div className="min-h-screen bg-gala-gradient pt-28 pb-16 px-4 sm:px-6 lg:px-8">
+      <div className="max-w-6xl mx-auto space-y-10">
+        {/* Header */}
+        <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }}>
+          <p className="text-xs uppercase tracking-[0.25em] text-gold mb-2">Área Pessoal</p>
+          <h1 className="font-serif text-4xl sm:text-5xl text-ivory">
+            Olá, {profile?.full_name || 'Participante'}
+          </h1>
+          <p className="text-sm text-ivory/65 mt-1">
+            Categoria: <span className="text-gold">{profile?.participant_type === 'student' ? 'Aluno Finalista (9.º ano)' : 'Acompanhante'}</span>
+          </p>
+        </motion.div>
+
+        {/* Status Cards */}
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <div className="gala-card rounded-2xl p-6">
+            <div className="flex items-center gap-3 text-gold mb-3">
+              <UserCheck className="w-5 h-5" />
+              <span className="text-xs uppercase tracking-widest">Inscrição</span>
+            </div>
+            <p className="font-serif text-2xl text-ivory">
+              {registration ? statusLabels[registration.status] || registration.status : 'Sem registo'}
+            </p>
+          </div>
+
+          <div className="gala-card rounded-2xl p-6">
+            <div className="flex items-center gap-3 text-gold mb-3">
+              <CreditCard className="w-5 h-5" />
+              <span className="text-xs uppercase tracking-widest">Pagamento Individual</span>
+            </div>
+            <p className="font-serif text-2xl text-ivory">
+              {payment ? statusLabels[payment.status] || payment.status : 'Pendente'}
+            </p>
+            <p className="text-xs text-ivory/60 mt-1">
+              Valor: {payment?.amount != null ? `${payment.amount} €` : 'Preço a anunciar'}
+            </p>
+          </div>
+
+          <div className="gala-card rounded-2xl p-6">
+            <div className="flex items-center gap-3 text-gold mb-3">
+              <TicketIcon className="w-5 h-5" />
+              <span className="text-xs uppercase tracking-widest">Bilhete Digital</span>
+            </div>
+            <p className="font-serif text-2xl text-ivory">
+              {ticket ? ticket.ticket_code : 'A aguardar aprovação'}
+            </p>
+          </div>
+        </div>
+
+        {/* Digital Ticket */}
+        {ticket && profile && (
+          <DigitalTicketCard ticket={ticket} fullName={profile.full_name} />
+        )}
+
+        {/* Companion Invites (Students Only) */}
+        {profile?.participant_type === 'student' && (
+          <div className="gala-card rounded-2xl p-6 sm:p-8 space-y-6">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div>
+                <h2 className="font-serif text-3xl text-ivory">Gestão de Acompanhantes</h2>
+                <p className="text-sm text-ivory/65">
+                  Gera um código de convite único para o teu acompanhante se registar de forma independente.
+                </p>
+              </div>
+              <button
+                onClick={handleGenerateInvite}
+                disabled={creatingInvite}
+                className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-gold text-navy-obsidian text-xs font-semibold uppercase tracking-wider hover:bg-gold-light transition-colors shrink-0"
+              >
+                <Plus className="w-4 h-4" />
+                Gerar Convite
+              </button>
+            </div>
+
+            {invitations.length > 0 && (
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                {invitations.map((inv) => (
+                  <div key={inv.id} className="p-4 rounded-xl bg-navy-obsidian/80 border border-gold/20 flex items-center justify-between">
+                    <div>
+                      <p className="font-mono text-gold text-sm">{inv.code}</p>
+                      <p className="text-xs text-ivory/60 mt-0.5">
+                        Utilizações: {inv.uses_count} / {inv.max_uses}
+                      </p>
+                    </div>
+                    <button
+                      onClick={() => copyCode(inv.code)}
+                      className="p-2 text-ivory/70 hover:text-gold transition-colors"
+                      title="Copiar código"
+                    >
+                      <Copy className="w-4 h-4" />
+                    </button>
+                  </div>
+                ))}
+              </div>
+            )}
+
+            {companions.length > 0 && (
+              <div className="pt-4 border-t border-gold/15">
+                <h3 className="text-xs uppercase tracking-widest text-gold mb-3">Acompanhantes Associados</h3>
+                <ul className="space-y-2 text-sm text-ivory/80">
+                  {companions.map((c: any) => (
+                    <li key={c.id} className="flex items-center justify-between p-3 rounded-lg bg-navy-obsidian/50">
+                      <span>{c.profiles?.full_name || 'Acompanhante'}</span>
+                      <span className="font-mono text-xs text-gold">{c.invitation_code}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* Notifications */}
+        <div className="gala-card rounded-2xl p-6 sm:p-8">
+          <div className="flex items-center gap-2 text-gold mb-4">
+            <Bell className="w-5 h-5" />
+            <h2 className="font-serif text-2xl text-ivory">Notificações e Avisos</h2>
+          </div>
+          {notifications.length === 0 ? (
+            <p className="text-sm text-ivory/60">Sem notificações de momento.</p>
+          ) : (
+            <div className="space-y-3">
+              {notifications.map((n) => (
+                <div key={n.id} className="p-4 rounded-xl bg-navy-obsidian/60 border border-gold/15">
+                  <h4 className="text-sm font-semibold text-gold">{n.title}</h4>
+                  <p className="text-sm text-ivory/80 mt-1">{n.message}</p>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+
+        {/* Countdown */}
+        <div className="pt-4">
+          <CountdownTimer />
+        </div>
+      </div>
+    </div>
+  );
+};
