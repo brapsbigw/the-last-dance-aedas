@@ -19,7 +19,7 @@ export const LoginPage: React.FC = () => {
     setLoading(false);
 
     if (authError) {
-      setError('Credenciais inválidas ou email ainda não confirmado.');
+      setError('Email ou palavra-passe inválidos.');
       return;
     }
     navigate('/area-pessoal');

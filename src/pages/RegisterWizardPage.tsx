@@ -152,7 +152,7 @@ export const RegisterWizardPage: React.FC = () => {
           <CheckCircle2 className="w-16 h-16 text-gold mx-auto mb-6" />
           <h1 className="font-serif text-4xl text-ivory mb-4">Inscrição Registada</h1>
           <p className="text-ivory/80 text-sm leading-relaxed mb-6">
-            Enviámos um email de confirmação para <strong className="text-gold">{email}</strong>.
+            A tua conta (<strong className="text-gold">{email}</strong>) foi criada com sucesso!
             A tua inscrição encontra-se agora com o estado <strong>"A aguardar validação"</strong> pela organização.
           </p>
           <Link
