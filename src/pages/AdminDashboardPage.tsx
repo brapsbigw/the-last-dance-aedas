@@ -117,6 +117,15 @@ export const AdminDashboardPage: React.FC = () => {
     loadAll();
   };
 
+  const handleCloseTicket = async (profileId: string) => {
+    await supabase
+      .from('notifications')
+      .delete()
+      .eq('profile_id', profileId)
+      .in('category', ['support_ticket', 'support_reply']);
+    loadAll();
+  };
+
   const handleSaveSettings = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!settings) return;
@@ -356,7 +365,16 @@ export const AdminDashboardPage: React.FC = () => {
                           <p className="text-sm font-semibold text-gold">{sender?.full_name || 'Participante'}</p>
                           <p className="text-xs text-ivory/55">{sender?.email || ''}</p>
                         </div>
-                        <span className="text-xs text-ivory/50">{thread.length} mensagens</span>
+                        <div className="flex items-center gap-3">
+                          <span className="text-xs text-ivory/50">{thread.length} mensagens</span>
+                          <button
+                            type="button"
+                            onClick={() => handleCloseTicket(pid)}
+                            className="px-3 py-1.5 rounded-lg bg-red-500/15 border border-red-500/30 text-red-300 text-xs font-semibold hover:bg-red-500/25 transition-colors"
+                          >
+                            Fechar Ticket
+                          </button>
+                        </div>
                       </div>
 
                       <div className="space-y-2.5 max-h-64 overflow-y-auto pr-1">

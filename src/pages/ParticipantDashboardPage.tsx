@@ -344,16 +344,18 @@ export const ParticipantDashboardPage: React.FC = () => {
             <Bell className="w-5 h-5" />
             <h2 className="font-serif text-2xl text-ivory">Notificações e Avisos</h2>
           </div>
-          {notifications.length === 0 ? (
+          {notifications.filter((n) => n.category !== 'support_ticket' && n.category !== 'support_reply').length === 0 ? (
             <p className="text-sm text-ivory/60">Sem notificações de momento.</p>
           ) : (
             <div className="space-y-3">
-              {notifications.map((n) => (
-                <div key={n.id} className="p-4 rounded-xl bg-navy-obsidian/60 border border-gold/15">
-                  <h4 className="text-sm font-semibold text-gold">{n.title}</h4>
-                  <p className="text-sm text-ivory/80 mt-1">{n.message}</p>
-                </div>
-              ))}
+              {notifications
+                .filter((n) => n.category !== 'support_ticket' && n.category !== 'support_reply')
+                .map((n) => (
+                  <div key={n.id} className="p-4 rounded-xl bg-navy-obsidian/60 border border-gold/15">
+                    <h4 className="text-sm font-semibold text-gold">{n.title}</h4>
+                    <p className="text-sm text-ivory/80 mt-1">{n.message}</p>
+                  </div>
+                ))}
             </div>
           )}
         </div>
