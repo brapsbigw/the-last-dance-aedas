@@ -358,8 +358,8 @@ export const LandingPage: React.FC = () => {
                 <div className="mt-4 p-3.5 rounded-xl bg-navy-obsidian/60 border border-gold/20 text-xs text-ivory/80 space-y-1">
                   <p className="text-gold font-semibold uppercase tracking-wider mb-1">Plano de Prestações</p>
                   <p>• <strong>1.ª (10 €):</strong> até ao último dia de fevereiro <em>(não reembolsável)</em></p>
-                  <p>• <strong>2.ª (25 €):</strong> mês seguinte <em>(reembolsável c/ 1 mês de antecedência)</em></p>
-                  <p>• <strong>3.ª (25 €):</strong> mês seguinte <em>(reembolsável c/ 1 mês de antecedência)</em></p>
+                  <p>• <strong>2.ª (25 €):</strong> até ao último dia de março <em>(reembolsável c/ 1 mês de antecedência)</em></p>
+                  <p>• <strong>3.ª (25 €):</strong> até ao último dia de abril <em>(reembolsável c/ 1 mês de antecedência)</em></p>
                 </div>
               </div>
               <Link
@@ -387,8 +387,8 @@ export const LandingPage: React.FC = () => {
                 <div className="mt-4 p-3.5 rounded-xl bg-navy-obsidian/60 border border-gold/20 text-xs text-ivory/80 space-y-1">
                   <p className="text-gold font-semibold uppercase tracking-wider mb-1">Plano de Prestações</p>
                   <p>• <strong>1.ª (10 €):</strong> até ao último dia de fevereiro <em>(não reembolsável)</em></p>
-                  <p>• <strong>2.ª (25 €):</strong> mês seguinte <em>(reembolsável c/ 1 mês de antecedência)</em></p>
-                  <p>• <strong>3.ª (25 €):</strong> mês seguinte <em>(reembolsável c/ 1 mês de antecedência)</em></p>
+                  <p>• <strong>2.ª (25 €):</strong> até ao último dia de março <em>(reembolsável c/ 1 mês de antecedência)</em></p>
+                  <p>• <strong>3.ª (25 €):</strong> até ao último dia de abril <em>(reembolsável c/ 1 mês de antecedência)</em></p>
                 </div>
               </div>
               <Link

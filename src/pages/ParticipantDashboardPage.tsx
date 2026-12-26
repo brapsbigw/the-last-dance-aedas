@@ -159,7 +159,7 @@ export const ParticipantDashboardPage: React.FC = () => {
             <p className="text-sm text-ivory/80 leading-relaxed">
               O pagamento é individual ({payment.amount != null ? `${payment.amount} €` : '60 €'}), dividido em 3 prestações:
               <strong> 10 €</strong> até ao último dia de fevereiro (não reembolsável, pois compromete a inscrição),
-              <strong> 25 €</strong> no mês seguinte e <strong>25 €</strong> no mês seguinte (reembolsáveis com 1 mês de antecedência).
+              <strong> 25 €</strong> até ao último dia de março e <strong>25 €</strong> até ao último dia de abril (reembolsáveis com 1 mês de antecedência).
             </p>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
               <div className="p-4 rounded-xl bg-navy-obsidian/70 border border-gold/15">
