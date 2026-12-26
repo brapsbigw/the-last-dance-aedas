@@ -16,6 +16,10 @@ export const ParticipantDashboardPage: React.FC = () => {
   const [invitations, setInvitations] = useState<any[]>([]);
   const [companions, setCompanions] = useState<any[]>([]);
   const [creatingInvite, setCreatingInvite] = useState(false);
+  const [ticketOpen, setTicketOpen] = useState(false);
+  const [ticketMsg, setTicketMsg] = useState('');
+  const [sendingTicket, setSendingTicket] = useState(false);
+  const [ticketSent, setTicketSent] = useState(false);
 
   const loadDashboard = async () => {
     if (!user) return;
@@ -67,6 +71,23 @@ export const ParticipantDashboardPage: React.FC = () => {
 
   const copyCode = (code: string) => {
     navigator.clipboard.writeText(code);
+  };
+
+  const handleSendTicket = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!user || !ticketMsg.trim()) return;
+    setSendingTicket(true);
+    await supabase.from('notifications').insert({
+      profile_id: user.id,
+      title: `Ticket de ${profile?.full_name || 'Participante'}`,
+      message: ticketMsg.trim(),
+      category: 'support_ticket',
+    });
+    setSendingTicket(false);
+    setTicketMsg('');
+    setTicketSent(true);
+    setTicketOpen(false);
+    loadDashboard();
   };
 
   const statusLabels: Record<string, string> = {
@@ -147,11 +168,55 @@ export const ParticipantDashboardPage: React.FC = () => {
                 <p className="text-gold font-semibold uppercase tracking-wider mb-1">Transferência</p>
                 <p className="text-ivory/70">Solicita o IBAN à comissão e envia o comprovativo.</p>
               </div>
-              <div className="p-4 rounded-xl bg-navy-obsidian/70 border border-gold/15">
-                <p className="text-gold font-semibold uppercase tracking-wider mb-1">Presencial</p>
-                <p className="text-ivory/70">Entrega o valor diretamente à comissão na escola.</p>
+              <div className="p-4 rounded-xl bg-navy-obsidian/70 border border-gold/15 flex flex-col justify-between gap-3">
+                <div>
+                  <p className="text-gold font-semibold uppercase tracking-wider mb-1">Presencial</p>
+                  <p className="text-ivory/70">Abre um ticket para combinar o pagamento presencialmente com a organização.</p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => { setTicketOpen(!ticketOpen); setTicketSent(false); }}
+                  className="w-full py-2 rounded-lg bg-gold/15 border border-gold/40 text-gold font-semibold uppercase tracking-wider hover:bg-gold/25 transition-colors"
+                >
+                  Abrir Ticket
+                </button>
               </div>
             </div>
+
+            {ticketSent && (
+              <p className="text-xs text-emerald-300">
+                Ticket enviado! A organização irá responder-te em breve nas tuas Notificações.
+              </p>
+            )}
+
+            {ticketOpen && (
+              <form onSubmit={handleSendTicket} className="pt-2 space-y-3">
+                <textarea
+                  rows={3}
+                  required
+                  value={ticketMsg}
+                  onChange={(e) => setTicketMsg(e.target.value)}
+                  placeholder="Escreve aqui a tua mensagem para combinar o pagamento presencial..."
+                  className="w-full px-4 py-3 rounded-xl bg-navy-obsidian/80 border border-gold/25 text-ivory text-sm focus:outline-none focus:border-gold"
+                />
+                <div className="flex justify-end gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setTicketOpen(false)}
+                    className="px-4 py-2 rounded-lg border border-gold/25 text-xs text-ivory/70"
+                  >
+                    Cancelar
+                  </button>
+                  <button
+                    type="submit"
+                    disabled={sendingTicket}
+                    className="px-5 py-2 rounded-lg bg-gold text-navy-obsidian text-xs font-semibold uppercase tracking-wider"
+                  >
+                    {sendingTicket ? 'A enviar...' : 'Enviar Ticket'}
+                  </button>
+                </div>
+              </form>
+            )}
             <p className="text-xs text-ivory/55">
               Assim que a organização confirmar o pagamento, o teu Bilhete Digital com QR Code fica disponível aqui automaticamente.
             </p>

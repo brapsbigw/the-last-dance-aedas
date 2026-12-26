@@ -5,15 +5,17 @@ import { supabase } from '@/lib/supabase';
 import { EventSettings } from '@/types/database';
 
 export const AdminDashboardPage: React.FC = () => {
-  const [tab, setTab] = useState<'overview' | 'participants' | 'payments' | 'settings'>('overview');
+  const [tab, setTab] = useState<'overview' | 'participants' | 'payments' | 'tickets' | 'settings'>('overview');
   const [registrations, setRegistrations] = useState<any[]>([]);
   const [payments, setPayments] = useState<any[]>([]);
+  const [tickets, setTickets] = useState<any[]>([]);
+  const [replyText, setReplyText] = useState<Record<string, string>>({});
   const [settings, setSettings] = useState<EventSettings | null>(null);
   const [search, setSearch] = useState('');
   const [savingSettings, setSavingSettings] = useState(false);
 
   const loadAll = async () => {
-    const [{ data: regs }, { data: pays }, { data: sets }] = await Promise.all([
+    const [{ data: regs }, { data: pays }, { data: sets }, { data: tks }] = await Promise.all([
       supabase
         .from('registrations')
         .select('*, profiles(full_name, email, phone, participant_type)')
@@ -23,11 +25,17 @@ export const AdminDashboardPage: React.FC = () => {
         .select('*, profiles(full_name, email, participant_type)')
         .order('created_at', { ascending: false }),
       supabase.from('event_settings').select('*').eq('id', 1).maybeSingle(),
+      supabase
+        .from('notifications')
+        .select('*, profiles(full_name, email)')
+        .eq('category', 'support_ticket')
+        .order('created_at', { ascending: false }),
     ]);
 
     if (regs) setRegistrations(regs);
     if (pays) setPayments(pays);
     if (sets) setSettings(sets);
+    if (tks) setTickets(tks);
   };
 
   useEffect(() => {
@@ -80,6 +88,19 @@ export const AdminDashboardPage: React.FC = () => {
     a.click();
   };
 
+  const handleReplyTicket = async (ticket: any) => {
+    const msg = replyText[ticket.id]?.trim();
+    if (!msg || !ticket.profile_id) return;
+    await supabase.from('notifications').insert({
+      profile_id: ticket.profile_id,
+      title: 'Resposta da Organização',
+      message: msg,
+      category: 'support_reply',
+    });
+    setReplyText((prev) => ({ ...prev, [ticket.id]: '' }));
+    loadAll();
+  };
+
   const handleSaveSettings = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!settings) return;
@@ -118,6 +139,7 @@ export const AdminDashboardPage: React.FC = () => {
               { id: 'overview', label: 'Visão Geral' },
               { id: 'participants', label: 'Participantes' },
               { id: 'payments', label: 'Pagamentos' },
+              { id: 'tickets', label: `Tickets (${tickets.length})` },
               { id: 'settings', label: 'Preços e Evento' },
             ].map((t) => (
               <button
@@ -270,6 +292,48 @@ export const AdminDashboardPage: React.FC = () => {
                 </tbody>
               </table>
             </div>
+          </div>
+        )}
+
+        {tab === 'tickets' && (
+          <div className="gala-card rounded-2xl p-6 space-y-4">
+            <h2 className="font-serif text-2xl text-ivory">Tickets de Pagamento Presencial</h2>
+            {tickets.length === 0 ? (
+              <p className="text-sm text-ivory/60">Sem tickets abertos de momento.</p>
+            ) : (
+              <div className="space-y-4">
+                {tickets.map((t) => (
+                  <div key={t.id} className="p-4 rounded-xl bg-navy-obsidian/70 border border-gold/20 space-y-3">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div>
+                        <p className="text-sm font-semibold text-gold">{t.profiles?.full_name || t.title}</p>
+                        <p className="text-xs text-ivory/55">{t.profiles?.email}</p>
+                      </div>
+                      <span className="text-xs text-ivory/50">
+                        {new Date(t.created_at).toLocaleString('pt-PT')}
+                      </span>
+                    </div>
+                    <p className="text-sm text-ivory/85">{t.message}</p>
+                    <div className="flex gap-2">
+                      <input
+                        type="text"
+                        value={replyText[t.id] || ''}
+                        onChange={(e) => setReplyText((prev) => ({ ...prev, [t.id]: e.target.value }))}
+                        placeholder="Escrever resposta para o participante..."
+                        className="flex-1 px-3 py-2 rounded-lg bg-navy-night border border-gold/25 text-ivory text-sm"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => handleReplyTicket(t)}
+                        className="px-4 py-2 rounded-lg bg-gold text-navy-obsidian text-xs font-semibold uppercase tracking-wider"
+                      >
+                        Responder
+                      </button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
           </div>
         )}
 
