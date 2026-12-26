@@ -40,6 +40,7 @@ export default async function handler(req: any, res: any) {
   );
 
   let sent = 0;
+  const errors: any[] = [];
   for (const t of targets) {
     const emailResp = await fetch('https://api.brevo.com/v3/smtp/email', {
       method: 'POST',
@@ -67,8 +68,12 @@ export default async function handler(req: any, res: any) {
         `,
       }),
     });
-    if (emailResp.ok) sent++;
+    if (emailResp.ok) {
+      sent++;
+    } else {
+      errors.push(await emailResp.json().catch(() => emailResp.status));
+    }
   }
 
-  return res.status(200).json({ ok: true, month, checked: payments.length, sent });
+  return res.status(200).json({ ok: true, month, checked: payments.length, sent, errors });
 }
