@@ -153,7 +153,7 @@ export const ParticipantDashboardPage: React.FC = () => {
               </div>
             </div>
             <p className="text-xs text-ivory/55">
-              Assim que a organização confirmar o pagamento em <strong className="text-gold">/admin</strong>, o teu Bilhete Digital com QR Code fica disponível aqui automaticamente.
+              Assim que a organização confirmar o pagamento, o teu Bilhete Digital com QR Code fica disponível aqui automaticamente.
             </p>
           </div>
         )}
