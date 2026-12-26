@@ -18,16 +18,16 @@ export const AdminDashboardPage: React.FC = () => {
     const [{ data: regs }, { data: pays }, { data: sets }, { data: tks }] = await Promise.all([
       supabase
         .from('registrations')
-        .select('*, profiles(full_name, email, phone, participant_type)')
+        .select('*, profiles!registrations_profile_id_fkey(full_name, email, phone, participant_type)')
         .order('created_at', { ascending: false }),
       supabase
         .from('payments')
-        .select('*, profiles(full_name, email, participant_type)')
+        .select('*, profiles!payments_profile_id_fkey(full_name, email, participant_type)')
         .order('created_at', { ascending: false }),
       supabase.from('event_settings').select('*').eq('id', 1).maybeSingle(),
       supabase
         .from('notifications')
-        .select('*, profiles(full_name, email)')
+        .select('*, profiles!notifications_profile_id_fkey(full_name, email)')
         .eq('category', 'support_ticket')
         .order('created_at', { ascending: false }),
     ]);
