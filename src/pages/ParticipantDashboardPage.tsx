@@ -269,20 +269,6 @@ export const ParticipantDashboardPage: React.FC = () => {
                 </form>
               </div>
             )}
-            {notifications.filter((n) => n.category === 'support_ticket' || n.category === 'support_reply').length > 0 && (
-              <div className="pt-4 border-t border-gold/15 space-y-2">
-                <p className="text-xs uppercase tracking-widest text-gold">Os Meus Tickets</p>
-                {notifications
-                  .filter((n) => n.category === 'support_ticket' || n.category === 'support_reply')
-                  .map((t) => (
-                    <div key={t.id} className="p-3 rounded-xl bg-navy-obsidian/60 border border-gold/15 text-xs">
-                      <span className="text-gold font-semibold">{t.title}: </span>
-                      <span className="text-ivory/85">{t.message}</span>
-                    </div>
-                  ))}
-              </div>
-            )}
-
             <p className="text-xs text-ivory/55">
               Assim que a organização confirmar o pagamento, o teu Bilhete Digital com QR Code fica disponível aqui automaticamente.
             </p>
