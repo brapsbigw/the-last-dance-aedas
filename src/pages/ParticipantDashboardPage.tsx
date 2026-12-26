@@ -161,12 +161,23 @@ export const ParticipantDashboardPage: React.FC = () => {
             </p>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
               <div className="p-4 rounded-xl bg-navy-obsidian/70 border border-gold/15">
-                <p className="text-gold font-semibold uppercase tracking-wider mb-1">MB WAY</p>
-                <p className="text-ivory/70">Indica o teu nome e n.º de estudante na descrição.</p>
+                <p className="text-gold font-semibold uppercase tracking-wider mb-1.5">MB WAY</p>
+                <p className="text-sm font-medium text-ivory/90 leading-relaxed">
+                  Indica o teu nome e n.º de estudante na descrição.
+                </p>
               </div>
-              <div className="p-4 rounded-xl bg-navy-obsidian/70 border border-gold/15">
-                <p className="text-gold font-semibold uppercase tracking-wider mb-1">Transferência</p>
-                <p className="text-ivory/70">Solicita o IBAN à comissão e envia o comprovativo.</p>
+              <div className="p-4 rounded-xl bg-navy-obsidian/70 border border-gold/15 flex flex-col justify-between gap-3">
+                <div>
+                  <p className="text-gold font-semibold uppercase tracking-wider mb-1.5">Transferência</p>
+                  <p className="text-ivory/75">Abre um ticket para solicitar o IBAN e enviar o comprovativo.</p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => { setTicketOpen(true); setTicketSent(false); }}
+                  className="w-full py-2 rounded-lg bg-gold/15 border border-gold/40 text-gold font-semibold uppercase tracking-wider hover:bg-gold/25 transition-colors"
+                >
+                  Abrir Ticket
+                </button>
               </div>
               <div className="p-4 rounded-xl bg-navy-obsidian/70 border border-gold/15 flex flex-col justify-between gap-3">
                 <div>
