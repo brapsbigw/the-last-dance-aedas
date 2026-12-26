@@ -1,9 +1,10 @@
 export default async function handler(req: any, res: any) {
   const supabaseUrl = process.env.VITE_SUPABASE_URL;
   const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
-  const resendApiKey = process.env.RESEND_API_KEY;
+  const brevoApiKey = process.env.BREVO_API_KEY;
+  const senderEmail = process.env.BREVO_SENDER_EMAIL || 'goncalov072@gmail.com';
 
-  if (!supabaseUrl || !serviceRoleKey || !resendApiKey) {
+  if (!supabaseUrl || !serviceRoleKey || !brevoApiKey) {
     return res.status(500).json({ error: 'Missing environment variables' });
   }
 
@@ -40,17 +41,17 @@ export default async function handler(req: any, res: any) {
 
   let sent = 0;
   for (const t of targets) {
-    const emailResp = await fetch('https://api.resend.com/emails', {
+    const emailResp = await fetch('https://api.brevo.com/v3/smtp/email', {
       method: 'POST',
       headers: {
-        Authorization: `Bearer ${resendApiKey}`,
+        'api-key': brevoApiKey,
         'Content-Type': 'application/json',
       },
       body: JSON.stringify({
-        from: 'Baile de Finalistas 2027 <onboarding@resend.dev>',
-        to: [t.profiles.email],
+        sender: { name: 'Baile de Finalistas 2027', email: senderEmail },
+        to: [{ email: t.profiles.email, name: t.profiles.full_name }],
         subject: `Lembrete de Pagamento — ${installmentLabel}`,
-        html: `
+        htmlContent: `
           <div style="background-color:#080B10;padding:32px 20px;font-family:Arial,sans-serif;color:#F5F3EF;">
             <div style="max-width:520px;margin:0 auto;background-color:#071B35;border:1px solid #C8A45D;border-radius:16px;padding:32px;">
               <p style="color:#C8A45D;font-size:11px;letter-spacing:2px;text-transform:uppercase;margin:0 0 8px;">The Last Dance · 9.º Ano 26/27</p>
