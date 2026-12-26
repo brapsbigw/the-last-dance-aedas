@@ -28,8 +28,8 @@ export const AdminDashboardPage: React.FC = () => {
       supabase
         .from('notifications')
         .select('*')
-        .eq('category', 'support_ticket')
-        .order('created_at', { ascending: false }),
+        .in('category', ['support_ticket', 'support_reply'])
+        .order('created_at', { ascending: true }),
     ]);
 
     if (regs) setRegistrations(regs);
@@ -341,42 +341,59 @@ export const AdminDashboardPage: React.FC = () => {
 
         {tab === 'tickets' && (
           <div className="gala-card rounded-2xl p-6 space-y-4">
-            <h2 className="font-serif text-2xl text-ivory">Tickets de Pagamento Presencial</h2>
+            <h2 className="font-serif text-2xl text-ivory">Tickets / Chat com Participantes</h2>
             {tickets.length === 0 ? (
               <p className="text-sm text-ivory/60">Sem tickets abertos de momento.</p>
             ) : (
-              <div className="space-y-4">
-                {tickets.map((t) => {
-                  const sender = registrations.find((r) => r.profile_id === t.profile_id)?.profiles;
+              <div className="space-y-6">
+                {Array.from(new Set(tickets.map((t) => t.profile_id).filter(Boolean))).map((pid) => {
+                  const sender = registrations.find((r) => r.profile_id === pid)?.profiles;
+                  const thread = tickets.filter((t) => t.profile_id === pid);
                   return (
-                  <div key={t.id} className="p-4 rounded-xl bg-navy-obsidian/70 border border-gold/20 space-y-3">
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      <div>
-                        <p className="text-sm font-semibold text-gold">{sender?.full_name || t.title}</p>
-                        <p className="text-xs text-ivory/55">{sender?.email || ''}</p>
+                    <div key={pid} className="p-5 rounded-xl bg-navy-obsidian/80 border border-gold/25 space-y-4">
+                      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-gold/15 pb-3">
+                        <div>
+                          <p className="text-sm font-semibold text-gold">{sender?.full_name || 'Participante'}</p>
+                          <p className="text-xs text-ivory/55">{sender?.email || ''}</p>
+                        </div>
+                        <span className="text-xs text-ivory/50">{thread.length} mensagens</span>
                       </div>
-                      <span className="text-xs text-ivory/50">
-                        {new Date(t.created_at).toLocaleString('pt-PT')}
-                      </span>
+
+                      <div className="space-y-2.5 max-h-64 overflow-y-auto pr-1">
+                        {thread.map((m) => (
+                          <div
+                            key={m.id}
+                            className={`p-3 rounded-xl text-xs max-w-[85%] ${
+                              m.category === 'support_reply'
+                                ? 'ml-auto bg-gold/15 border border-gold/35 text-ivory'
+                                : 'bg-navy-night border border-gold/20 text-ivory/85'
+                            }`}
+                          >
+                            <p className="text-gold font-semibold mb-1">
+                              {m.category === 'support_reply' ? 'Organização (Tu)' : sender?.full_name || 'Participante'}
+                            </p>
+                            <p>{m.message}</p>
+                          </div>
+                        ))}
+                      </div>
+
+                      <div className="flex gap-2 pt-2 border-t border-gold/15">
+                        <input
+                          type="text"
+                          value={replyText[pid] || ''}
+                          onChange={(e) => setReplyText((prev) => ({ ...prev, [pid]: e.target.value }))}
+                          placeholder="Escrever resposta..."
+                          className="flex-1 px-3 py-2 rounded-lg bg-navy-night border border-gold/25 text-ivory text-sm"
+                        />
+                        <button
+                          type="button"
+                          onClick={() => handleReplyTicket({ id: pid, profile_id: pid })}
+                          className="px-4 py-2 rounded-lg bg-gold text-navy-obsidian text-xs font-semibold uppercase tracking-wider"
+                        >
+                          Responder
+                        </button>
+                      </div>
                     </div>
-                    <p className="text-sm text-ivory/85">{t.message}</p>
-                    <div className="flex gap-2">
-                      <input
-                        type="text"
-                        value={replyText[t.id] || ''}
-                        onChange={(e) => setReplyText((prev) => ({ ...prev, [t.id]: e.target.value }))}
-                        placeholder="Escrever resposta para o participante..."
-                        className="flex-1 px-3 py-2 rounded-lg bg-navy-night border border-gold/25 text-ivory text-sm"
-                      />
-                      <button
-                        type="button"
-                        onClick={() => handleReplyTicket(t)}
-                        className="px-4 py-2 rounded-lg bg-gold text-navy-obsidian text-xs font-semibold uppercase tracking-wider"
-                      >
-                        Responder
-                      </button>
-                    </div>
-                  </div>
                   );
                 })}
               </div>

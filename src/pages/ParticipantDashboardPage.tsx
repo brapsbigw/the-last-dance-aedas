@@ -86,7 +86,6 @@ export const ParticipantDashboardPage: React.FC = () => {
     setSendingTicket(false);
     setTicketMsg('');
     setTicketSent(true);
-    setTicketOpen(false);
     loadDashboard();
   };
 
