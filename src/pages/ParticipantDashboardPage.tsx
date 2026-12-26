@@ -128,6 +128,36 @@ export const ParticipantDashboardPage: React.FC = () => {
           </div>
         </div>
 
+        {/* Payment Instructions (when not yet paid) */}
+        {payment && payment.status !== 'paid' && (
+          <div className="gala-card rounded-2xl p-6 sm:p-8 border-gold/30 space-y-4">
+            <div className="flex items-center gap-2 text-gold">
+              <CreditCard className="w-5 h-5" />
+              <h2 className="font-serif text-2xl text-ivory">Como Efetuar o Pagamento</h2>
+            </div>
+            <p className="text-sm text-ivory/80 leading-relaxed">
+              O pagamento é individual ({payment.amount != null ? `${payment.amount} €` : 'Preço a anunciar'}). Podes efetuar o pagamento junto da comissão de finalistas por:
+            </p>
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+              <div className="p-4 rounded-xl bg-navy-obsidian/70 border border-gold/15">
+                <p className="text-gold font-semibold uppercase tracking-wider mb-1">MB WAY</p>
+                <p className="text-ivory/70">Indica o teu nome e n.º de estudante na descrição.</p>
+              </div>
+              <div className="p-4 rounded-xl bg-navy-obsidian/70 border border-gold/15">
+                <p className="text-gold font-semibold uppercase tracking-wider mb-1">Transferência</p>
+                <p className="text-ivory/70">Solicita o IBAN à comissão e envia o comprovativo.</p>
+              </div>
+              <div className="p-4 rounded-xl bg-navy-obsidian/70 border border-gold/15">
+                <p className="text-gold font-semibold uppercase tracking-wider mb-1">Presencial</p>
+                <p className="text-ivory/70">Entrega o valor diretamente à comissão na escola.</p>
+              </div>
+            </div>
+            <p className="text-xs text-ivory/55">
+              Assim que a organização confirmar o pagamento em <strong className="text-gold">/admin</strong>, o teu Bilhete Digital com QR Code fica disponível aqui automaticamente.
+            </p>
+          </div>
+        )}
+
         {/* Digital Ticket */}
         {ticket && profile && (
           <DigitalTicketCard ticket={ticket} fullName={profile.full_name} />
