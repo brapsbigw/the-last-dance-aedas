@@ -27,7 +27,7 @@ export const AdminDashboardPage: React.FC = () => {
       supabase.from('event_settings').select('*').eq('id', 1).maybeSingle(),
       supabase
         .from('notifications')
-        .select('*, profiles!notifications_profile_id_fkey(full_name, email)')
+        .select('*')
         .eq('category', 'support_ticket')
         .order('created_at', { ascending: false }),
     ]);
@@ -346,12 +346,14 @@ export const AdminDashboardPage: React.FC = () => {
               <p className="text-sm text-ivory/60">Sem tickets abertos de momento.</p>
             ) : (
               <div className="space-y-4">
-                {tickets.map((t) => (
+                {tickets.map((t) => {
+                  const sender = registrations.find((r) => r.profile_id === t.profile_id)?.profiles;
+                  return (
                   <div key={t.id} className="p-4 rounded-xl bg-navy-obsidian/70 border border-gold/20 space-y-3">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <div>
-                        <p className="text-sm font-semibold text-gold">{t.profiles?.full_name || t.title}</p>
-                        <p className="text-xs text-ivory/55">{t.profiles?.email}</p>
+                        <p className="text-sm font-semibold text-gold">{sender?.full_name || t.title}</p>
+                        <p className="text-xs text-ivory/55">{sender?.email || ''}</p>
                       </div>
                       <span className="text-xs text-ivory/50">
                         {new Date(t.created_at).toLocaleString('pt-PT')}
@@ -375,7 +377,8 @@ export const AdminDashboardPage: React.FC = () => {
                       </button>
                     </div>
                   </div>
-                ))}
+                  );
+                })}
               </div>
             )}
           </div>
