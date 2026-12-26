@@ -209,32 +209,66 @@ export const ParticipantDashboardPage: React.FC = () => {
             )}
 
             {ticketOpen && (
-              <form onSubmit={handleSendTicket} className="pt-2 space-y-3">
-                <textarea
-                  rows={3}
-                  required
-                  value={ticketMsg}
-                  onChange={(e) => setTicketMsg(e.target.value)}
-                  placeholder="Escreve aqui a tua mensagem para combinar o pagamento presencial..."
-                  className="w-full px-4 py-3 rounded-xl bg-navy-obsidian/80 border border-gold/25 text-ivory text-sm focus:outline-none focus:border-gold"
-                />
-                <div className="flex justify-end gap-2">
+              <div className="mt-4 rounded-2xl bg-navy-obsidian/90 border border-gold/30 p-4 sm:p-5 space-y-4">
+                <div className="flex items-center justify-between border-b border-gold/15 pb-3">
+                  <span className="text-xs uppercase tracking-widest text-gold font-semibold">
+                    Chat de Suporte — Organização
+                  </span>
                   <button
                     type="button"
                     onClick={() => setTicketOpen(false)}
-                    className="px-4 py-2 rounded-lg border border-gold/25 text-xs text-ivory/70"
+                    className="text-xs text-ivory/60 hover:text-gold"
                   >
-                    Cancelar
+                    Fechar
                   </button>
+                </div>
+
+                <div className="space-y-3 max-h-64 overflow-y-auto pr-1">
+                  <div className="p-3 rounded-xl bg-navy-night border border-gold/20 text-xs text-ivory/85 max-w-[85%]">
+                    <p className="text-gold font-semibold mb-1">Organização</p>
+                    <p>
+                      Olá! Tudo bem? Diz-nos o teu problema ou dúvida (pagamento presencial, IBAN/comprovativo, etc.) que a administração responde assim que possível ou entra em contacto contigo.
+                    </p>
+                  </div>
+
+                  {[...notifications]
+                    .filter((n) => n.category === 'support_ticket' || n.category === 'support_reply')
+                    .reverse()
+                    .map((m) => (
+                      <div
+                        key={m.id}
+                        className={`p-3 rounded-xl text-xs max-w-[85%] ${
+                          m.category === 'support_ticket'
+                            ? 'ml-auto bg-gold/15 border border-gold/35 text-ivory'
+                            : 'bg-navy-night border border-gold/20 text-ivory/85'
+                        }`}
+                      >
+                        <p className="text-gold font-semibold mb-1">
+                          {m.category === 'support_ticket' ? 'Tu' : 'Organização'}
+                        </p>
+                        <p>{m.message}</p>
+                      </div>
+                    ))}
+                </div>
+
+                <form onSubmit={handleSendTicket} className="flex gap-2 pt-2 border-t border-gold/15">
+                  <input
+                    type="text"
+                    required
+                    value={ticketMsg}
+                    onChange={(e) => setTicketMsg(e.target.value)}
+                    placeholder="Escreve a tua mensagem..."
+                    className="flex-1 px-4 py-2.5 rounded-xl bg-navy-night border border-gold/25 text-ivory text-sm focus:outline-none focus:border-gold"
+                  />
                   <button
                     type="submit"
                     disabled={sendingTicket}
-                    className="px-5 py-2 rounded-lg bg-gold text-navy-obsidian text-xs font-semibold uppercase tracking-wider"
+                    className="px-5 py-2.5 rounded-xl bg-gold text-navy-obsidian text-xs font-semibold uppercase tracking-wider"
                   >
-                    {sendingTicket ? 'A enviar...' : 'Enviar Ticket'}
+                    {sendingTicket ? 'A enviar...' : 'Enviar'}
                   </button>
-                </div>
-              </form>
+                </form>
+              </div>
             )}
             {notifications.filter((n) => n.category === 'support_ticket' || n.category === 'support_reply').length > 0 && (
               <div className="pt-4 border-t border-gold/15 space-y-2">
