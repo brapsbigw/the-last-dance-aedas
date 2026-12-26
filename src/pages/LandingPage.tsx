@@ -82,9 +82,7 @@ export const LandingPage: React.FC = () => {
   }, []);
 
   const studentPrice = settings?.student_price ?? 60;
-  const companionPriceLabel = settings?.companion_price != null
-    ? `${Number(settings.companion_price).toFixed(0)} €`
-    : 'Preço a anunciar';
+  const companionPriceLabel = `${Number(settings?.companion_price ?? 60).toFixed(0)} €`;
 
   return (
     <div className="min-h-screen bg-navy-obsidian text-ivory overflow-x-hidden">
@@ -304,7 +302,7 @@ export const LandingPage: React.FC = () => {
                 {settings?.venue_name || 'Aquário — Vila do Conde'}
               </h2>
               <p className="text-ivory/75 leading-relaxed mb-6">
-                Um espaço emblemático junto ao mar, preparado para receber os finalistas do 9.º ano da Escola Secundária D. Afonso Sanches numa noite de gala memorável.
+                Um espaço emblemático preparado para receber os finalistas do 9.º ano da Escola Secundária D. Afonso Sanches numa noite de gala memorável.
               </p>
               <div className="space-y-3 text-sm text-ivory/80">
                 <p><strong className="text-gold">Horário:</strong> 18:30 às 04:00</p>
@@ -357,6 +355,12 @@ export const LandingPage: React.FC = () => {
                 <p className="text-sm text-ivory/75 leading-relaxed">
                   Inscrição individual para alunos do 9.º ano da Escola Secundária D. Afonso Sanches, com acesso completo ao jantar, festa e bilhete digital com QR Code.
                 </p>
+                <div className="mt-4 p-3.5 rounded-xl bg-navy-obsidian/60 border border-gold/20 text-xs text-ivory/80 space-y-1">
+                  <p className="text-gold font-semibold uppercase tracking-wider mb-1">Plano de Prestações</p>
+                  <p>• <strong>1.ª (10 €):</strong> até ao último dia de fevereiro <em>(não reembolsável)</em></p>
+                  <p>• <strong>2.ª (25 €):</strong> mês seguinte <em>(reembolsável c/ 1 mês de antecedência)</em></p>
+                  <p>• <strong>3.ª (25 €):</strong> mês seguinte <em>(reembolsável c/ 1 mês de antecedência)</em></p>
+                </div>
               </div>
               <Link
                 to="/inscricao?tipo=student"
@@ -374,11 +378,18 @@ export const LandingPage: React.FC = () => {
                 <span className="text-xs uppercase tracking-[0.25em] text-gold">Categoria 02</span>
                 <h3 className="font-serif text-3xl text-ivory mt-2">Acompanhantes</h3>
                 <div className="my-6">
-                  <span className="font-serif text-3xl sm:text-4xl text-gold">{companionPriceLabel}</span>
+                  <span className="font-serif text-5xl text-gold-gradient font-semibold">{companionPriceLabel}</span>
+                  <span className="text-sm text-ivory/60 ml-2">por participante</span>
                 </div>
                 <p className="text-sm text-ivory/75 leading-relaxed">
-                  Os acompanhantes realizam inscrição independente através de um código de convite gerado por um aluno. O preço é definido separadamente pela administração.
+                  Os acompanhantes realizam inscrição independente através de um código de convite gerado por um aluno.
                 </p>
+                <div className="mt-4 p-3.5 rounded-xl bg-navy-obsidian/60 border border-gold/20 text-xs text-ivory/80 space-y-1">
+                  <p className="text-gold font-semibold uppercase tracking-wider mb-1">Plano de Prestações</p>
+                  <p>• <strong>1.ª (10 €):</strong> até ao último dia de fevereiro <em>(não reembolsável)</em></p>
+                  <p>• <strong>2.ª (25 €):</strong> mês seguinte <em>(reembolsável c/ 1 mês de antecedência)</em></p>
+                  <p>• <strong>3.ª (25 €):</strong> mês seguinte <em>(reembolsável c/ 1 mês de antecedência)</em></p>
+                </div>
               </div>
               <Link
                 to="/inscricao?tipo=companion"

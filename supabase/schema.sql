@@ -525,6 +525,7 @@ CREATE POLICY "Checkin team and admins read/write" ON public.check_ins FOR SELEC
 
 -- Notifications
 CREATE POLICY "Users read own or global notifications" ON public.notifications FOR SELECT USING (profile_id = auth.uid() OR profile_id IS NULL OR public.is_any_admin(auth.uid()));
+CREATE POLICY "Users insert own support tickets" ON public.notifications FOR INSERT WITH CHECK (profile_id = auth.uid() AND category = 'support_ticket');
 CREATE POLICY "Users mark own notifications read" ON public.notifications FOR UPDATE USING (profile_id = auth.uid());
 CREATE POLICY "Admins manage notifications" ON public.notifications FOR ALL USING (public.has_admin_role(auth.uid(), ARRAY['superadmin', 'admin']::admin_role_type[]));
 

@@ -157,7 +157,9 @@ export const ParticipantDashboardPage: React.FC = () => {
               <h2 className="font-serif text-2xl text-ivory">Como Efetuar o Pagamento</h2>
             </div>
             <p className="text-sm text-ivory/80 leading-relaxed">
-              O pagamento é individual ({payment.amount != null ? `${payment.amount} €` : 'Preço a anunciar'}). Podes efetuar o pagamento junto da comissão de finalistas por:
+              O pagamento é individual ({payment.amount != null ? `${payment.amount} €` : '60 €'}), dividido em 3 prestações:
+              <strong> 10 €</strong> até ao último dia de fevereiro (não reembolsável, pois compromete a inscrição),
+              <strong> 25 €</strong> no mês seguinte e <strong>25 €</strong> no mês seguinte (reembolsáveis com 1 mês de antecedência).
             </p>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
               <div className="p-4 rounded-xl bg-navy-obsidian/70 border border-gold/15">
@@ -228,6 +230,20 @@ export const ParticipantDashboardPage: React.FC = () => {
                 </div>
               </form>
             )}
+            {notifications.filter((n) => n.category === 'support_ticket' || n.category === 'support_reply').length > 0 && (
+              <div className="pt-4 border-t border-gold/15 space-y-2">
+                <p className="text-xs uppercase tracking-widest text-gold">Os Meus Tickets</p>
+                {notifications
+                  .filter((n) => n.category === 'support_ticket' || n.category === 'support_reply')
+                  .map((t) => (
+                    <div key={t.id} className="p-3 rounded-xl bg-navy-obsidian/60 border border-gold/15 text-xs">
+                      <span className="text-gold font-semibold">{t.title}: </span>
+                      <span className="text-ivory/85">{t.message}</span>
+                    </div>
+                  ))}
+              </div>
+            )}
+
             <p className="text-xs text-ivory/55">
               Assim que a organização confirmar o pagamento, o teu Bilhete Digital com QR Code fica disponível aqui automaticamente.
             </p>
