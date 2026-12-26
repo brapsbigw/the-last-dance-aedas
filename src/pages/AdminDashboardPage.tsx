@@ -56,8 +56,21 @@ export const AdminDashboardPage: React.FC = () => {
     { name: 'Acompanhantes', Inscritos: companionsCount, Receita: companionRevenue },
   ];
 
+  const logAudit = async (action: string, targetTable: string, targetId?: string, details?: Record<string, any>) => {
+    const { data: { user } } = await supabase.auth.getUser();
+    if (!user) return;
+    await supabase.from('audit_logs').insert({
+      actor_id: user.id,
+      action,
+      target_table: targetTable,
+      target_id: targetId || null,
+      details: details || null,
+    });
+  };
+
   const handleRegistrationStatus = async (id: string, status: 'approved' | 'rejected') => {
     await supabase.from('registrations').update({ status, reviewed_at: new Date().toISOString() }).eq('id', id);
+    await logAudit(`registration_${status}`, 'registrations', id, { status });
     loadAll();
   };
 
@@ -83,6 +96,7 @@ export const AdminDashboardPage: React.FC = () => {
         p_registration_id: payment.registration_id,
       });
     }
+    await logAudit(`confirm_installment_${step}`, 'payments', payment.id, { step });
     loadAll();
   };
 

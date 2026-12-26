@@ -505,7 +505,7 @@ CREATE POLICY "Attendees insert own" ON public.attendees FOR INSERT WITH CHECK (
 
 -- Invitations
 CREATE POLICY "Students manage own invitations" ON public.invitations FOR ALL USING (student_id = auth.uid() OR public.is_any_admin(auth.uid()));
-CREATE POLICY "Authenticated read active invitation by code" ON public.invitations FOR SELECT USING (is_active = true);
+CREATE POLICY "Authenticated read active invitation by code" ON public.invitations FOR SELECT USING (is_active = true AND auth.role() = 'authenticated');
 
 -- Registrations
 CREATE POLICY "Users read own registration" ON public.registrations FOR SELECT USING (profile_id = auth.uid() OR public.is_any_admin(auth.uid()));
@@ -543,3 +543,4 @@ CREATE POLICY "Admins manage photos" ON public.photos FOR ALL USING (public.has_
 CREATE POLICY "Admins read roles" ON public.admin_roles FOR SELECT USING (profile_id = auth.uid() OR public.has_admin_role(auth.uid(), ARRAY['superadmin']::admin_role_type[]));
 CREATE POLICY "Superadmin manage roles" ON public.admin_roles FOR ALL USING (public.has_admin_role(auth.uid(), ARRAY['superadmin']::admin_role_type[]));
 CREATE POLICY "Admins read audit logs" ON public.audit_logs FOR SELECT USING (public.has_admin_role(auth.uid(), ARRAY['superadmin', 'admin']::admin_role_type[]));
+CREATE POLICY "Admins insert audit logs" ON public.audit_logs FOR INSERT WITH CHECK (public.is_any_admin(auth.uid()));
