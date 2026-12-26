@@ -9,6 +9,7 @@ import { LoginPage } from '@/pages/LoginPage';
 import { ForgotPasswordPage } from '@/pages/ForgotPasswordPage';
 import { RegisterWizardPage } from '@/pages/RegisterWizardPage';
 import { ParticipantDashboardPage } from '@/pages/ParticipantDashboardPage';
+import { SelectEventPage } from '@/pages/SelectEventPage';
 import { AdminDashboardPage } from '@/pages/AdminDashboardPage';
 import { CheckInScannerPage } from '@/pages/CheckInScannerPage';
 import { GalleryPage } from '@/pages/GalleryPage';
@@ -29,6 +30,15 @@ export const App: React.FC = () => {
               <Route path="/galeria" element={<GalleryPage />} />
               <Route path="/privacidade" element={<PrivacyPolicyPage />} />
               <Route path="/termos" element={<TermsPage />} />
+
+              <Route
+                path="/selecionar-evento"
+                element={
+                  <ProtectedRoute>
+                    <SelectEventPage />
+                  </ProtectedRoute>
+                }
+              />
 
               <Route
                 path="/area-pessoal"

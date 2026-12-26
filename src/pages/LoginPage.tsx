@@ -1,28 +1,57 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { Lock, Mail, ArrowRight, AlertCircle } from 'lucide-react';
+import { Lock, Mail, ArrowRight, AlertCircle, Eye, EyeOff } from 'lucide-react';
 import { supabase } from '@/lib/supabase';
+import { useAuth } from '@/contexts/AuthContext';
 
 export const LoginPage: React.FC = () => {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const navigate = useNavigate();
+  const { user } = useAuth();
+
+  useEffect(() => {
+    if (user) {
+      navigate('/selecionar-evento', { replace: true });
+    }
+  }, [user, navigate]);
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
+
+    const cleanEmail = email.trim().toLowerCase();
+    if (!cleanEmail || !password) {
+      setError('Preenche o email e a palavra-passe.');
+      return;
+    }
+
     setLoading(true);
-    const { error: authError } = await supabase.auth.signInWithPassword({ email, password });
+    const { error: authError } = await supabase.auth.signInWithPassword({
+      email: cleanEmail,
+      password,
+    });
     setLoading(false);
 
     if (authError) {
-      setError('Email ou palavra-passe inválidos.');
+      const msg = authError.message.toLowerCase();
+      if (msg.includes('invalid login credentials')) {
+        setError('Email ou palavra-passe incorretos.');
+      } else if (msg.includes('email not confirmed')) {
+        setError('O teu email ainda não foi confirmado.');
+      } else if (msg.includes('too many requests')) {
+        setError('Demasiadas tentativas. Aguarda alguns segundos e tenta novamente.');
+      } else {
+        setError('Não foi possível iniciar sessão. Verifica os teus dados.');
+      }
       return;
     }
-    navigate('/area-pessoal');
+
+    navigate('/selecionar-evento');
   };
 
   return (
@@ -51,6 +80,7 @@ export const LoginPage: React.FC = () => {
               <Mail className="w-4 h-4 text-gold/70 absolute left-3.5 top-3.5" />
               <input
                 type="email"
+                autoComplete="email"
                 required
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
@@ -65,13 +95,22 @@ export const LoginPage: React.FC = () => {
             <div className="relative">
               <Lock className="w-4 h-4 text-gold/70 absolute left-3.5 top-3.5" />
               <input
-                type="password"
+                type={showPassword ? 'text' : 'password'}
+                autoComplete="current-password"
                 required
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="••••••••"
-                className="w-full pl-10 pr-4 py-3 rounded-xl bg-navy-obsidian/80 border border-gold/25 text-ivory text-sm focus:outline-none focus:border-gold"
+                className="w-full pl-10 pr-11 py-3 rounded-xl bg-navy-obsidian/80 border border-gold/25 text-ivory text-sm focus:outline-none focus:border-gold"
               />
+              <button
+                type="button"
+                onClick={() => setShowPassword(!showPassword)}
+                className="absolute right-3.5 top-3.5 text-ivory/50 hover:text-gold transition-colors"
+                aria-label="Mostrar ou ocultar palavra-passe"
+              >
+                {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+              </button>
             </div>
           </div>
 
