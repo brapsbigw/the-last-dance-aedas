@@ -70,9 +70,9 @@ export const ParticipantDashboardPage: React.FC = () => {
   };
 
   const statusLabels: Record<string, string> = {
-    awaiting_validation: 'A aguardar validação',
-    pending: 'Pendente',
-    approved: 'Aprovada',
+    awaiting_validation: 'Inscrito',
+    pending: 'Inscrito',
+    approved: 'Participante Confirmado',
     rejected: 'Rejeitada',
     paid: 'Pago',
     awaiting_confirmation: 'A aguardar confirmação',
