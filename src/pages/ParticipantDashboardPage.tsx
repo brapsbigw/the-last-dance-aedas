@@ -50,8 +50,10 @@ export const ParticipantDashboardPage: React.FC = () => {
     loadDashboard();
   }, [user, profile]);
 
+  const maxInvites = 2;
+
   const handleGenerateInvite = async () => {
-    if (!user) return;
+    if (!user || invitations.length >= maxInvites) return;
     setCreatingInvite(true);
     const code = 'BF27-' + Math.random().toString(36).substring(2, 7).toUpperCase();
     await supabase.from('invitations').insert({
@@ -138,16 +140,16 @@ export const ParticipantDashboardPage: React.FC = () => {
               <div>
                 <h2 className="font-serif text-3xl text-ivory">Gestão de Acompanhantes</h2>
                 <p className="text-sm text-ivory/65">
-                  Gera um código de convite único para o teu acompanhante se registar de forma independente.
+                  Gera até {maxInvites} códigos de convite únicos para acompanhantes ({invitations.length}/{maxInvites} gerados).
                 </p>
               </div>
               <button
                 onClick={handleGenerateInvite}
-                disabled={creatingInvite}
-                className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-gold text-navy-obsidian text-xs font-semibold uppercase tracking-wider hover:bg-gold-light transition-colors shrink-0"
+                disabled={creatingInvite || invitations.length >= maxInvites}
+                className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-gold text-navy-obsidian text-xs font-semibold uppercase tracking-wider hover:bg-gold-light transition-colors shrink-0 disabled:opacity-40 disabled:cursor-not-allowed"
               >
                 <Plus className="w-4 h-4" />
-                Gerar Convite
+                {invitations.length >= maxInvites ? 'Limite Atingido (2/2)' : 'Gerar Convite'}
               </button>
             </div>
 

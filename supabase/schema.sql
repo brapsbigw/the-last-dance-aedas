@@ -95,7 +95,7 @@ CREATE TABLE IF NOT EXISTS public.event_settings (
   student_price NUMERIC(10, 2) NOT NULL DEFAULT 60.00,
   companion_price NUMERIC(10, 2), -- NULL means "Preço a anunciar"
   max_participants INTEGER NOT NULL DEFAULT 300,
-  max_companions_per_student INTEGER NOT NULL DEFAULT 1,
+  max_companions_per_student INTEGER NOT NULL DEFAULT 2,
   companion_min_age INTEGER NOT NULL DEFAULT 14,
   registrations_open BOOLEAN NOT NULL DEFAULT TRUE,
   photos_published BOOLEAN NOT NULL DEFAULT FALSE,
