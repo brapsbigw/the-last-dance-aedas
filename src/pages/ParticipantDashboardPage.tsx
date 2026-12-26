@@ -131,10 +131,16 @@ export const ParticipantDashboardPage: React.FC = () => {
               <span className="text-xs uppercase tracking-widest">Pagamento Individual</span>
             </div>
             <p className="font-serif text-2xl text-ivory">
-              {payment ? statusLabels[payment.status] || payment.status : 'Pendente'}
+              {payment?.status === 'paid' || payment?.reference_code === 'PRESTACAO_3_3'
+                ? 'Pago (3/3)'
+                : payment?.reference_code === 'PRESTACAO_2_3'
+                ? '2/3 (35 € pagos)'
+                : payment?.reference_code === 'PRESTACAO_1_3'
+                ? '1/3 (10 € pagos)'
+                : 'Pendente (0/3)'}
             </p>
             <p className="text-xs text-ivory/60 mt-1">
-              Valor: {payment?.amount != null ? `${payment.amount} €` : 'Preço a anunciar'}
+              Total: {payment?.amount != null ? `${payment.amount} €` : '60 €'}
             </p>
           </div>
 

@@ -61,12 +61,28 @@ export const AdminDashboardPage: React.FC = () => {
     loadAll();
   };
 
-  const handleConfirmPayment = async (paymentId: string, registrationId: string) => {
-    await supabase
-      .from('payments')
-      .update({ status: 'paid', confirmed_at: new Date().toISOString() })
-      .eq('id', paymentId);
-    await supabase.rpc('issue_ticket_for_registration', { p_registration_id: registrationId });
+  const handleConfirmInstallment = async (payment: any, step: 1 | 2 | 3) => {
+    if (step < 3) {
+      await supabase
+        .from('payments')
+        .update({
+          status: 'awaiting_confirmation',
+          reference_code: `PRESTACAO_${step}_3`,
+        })
+        .eq('id', payment.id);
+    } else {
+      await supabase
+        .from('payments')
+        .update({
+          status: 'paid',
+          reference_code: 'PRESTACAO_3_3',
+          confirmed_at: new Date().toISOString(),
+        })
+        .eq('id', payment.id);
+      await supabase.rpc('issue_ticket_for_registration', {
+        p_registration_id: payment.registration_id,
+      });
+    }
     loadAll();
   };
 
@@ -271,24 +287,52 @@ export const AdminDashboardPage: React.FC = () => {
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-gold/10">
-                  {payments.map((p) => (
-                    <tr key={p.id}>
-                      <td className="py-3.5 px-4 text-ivory">{p.profiles?.full_name}</td>
-                      <td className="py-3.5 px-4 text-gold">{p.participant_type === 'student' ? 'Aluno' : 'Acompanhante'}</td>
-                      <td className="py-3.5 px-4">{p.amount != null ? `${p.amount} €` : 'Por anunciar'}</td>
-                      <td className="py-3.5 px-4">{p.status}</td>
-                      <td className="py-3.5 px-4 text-right">
-                        {p.status !== 'paid' && (
-                          <button
-                            onClick={() => handleConfirmPayment(p.id, p.registration_id)}
-                            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-gold text-navy-obsidian text-xs font-semibold"
-                          >
-                            <Ticket className="w-3.5 h-3.5" /> Confirmar & Emitir Bilhete
-                          </button>
-                        )}
-                      </td>
-                    </tr>
-                  ))}
+                  {payments.map((p) => {
+                    const stepDone =
+                      p.status === 'paid' || p.reference_code === 'PRESTACAO_3_3'
+                        ? 3
+                        : p.reference_code === 'PRESTACAO_2_3'
+                        ? 2
+                        : p.reference_code === 'PRESTACAO_1_3'
+                        ? 1
+                        : 0;
+                    return (
+                      <tr key={p.id}>
+                        <td className="py-3.5 px-4 text-ivory">{p.profiles?.full_name}</td>
+                        <td className="py-3.5 px-4 text-gold">{p.participant_type === 'student' ? 'Aluno' : 'Acompanhante'}</td>
+                        <td className="py-3.5 px-4">{p.amount != null ? `${p.amount} €` : '60 €'}</td>
+                        <td className="py-3.5 px-4">
+                          {stepDone === 3 ? 'Pago (3/3)' : stepDone === 2 ? '2/3 (35 €)' : stepDone === 1 ? '1/3 (10 €)' : 'Pendente (0/3)'}
+                        </td>
+                        <td className="py-3.5 px-4 text-right space-x-1.5">
+                          {stepDone === 0 && (
+                            <button
+                              onClick={() => handleConfirmInstallment(p, 1)}
+                              className="px-3 py-1.5 rounded-lg bg-gold/20 border border-gold/40 text-gold text-xs font-semibold"
+                            >
+                              1.ª (10 €)
+                            </button>
+                          )}
+                          {stepDone === 1 && (
+                            <button
+                              onClick={() => handleConfirmInstallment(p, 2)}
+                              className="px-3 py-1.5 rounded-lg bg-gold/20 border border-gold/40 text-gold text-xs font-semibold"
+                            >
+                              2.ª (25 €)
+                            </button>
+                          )}
+                          {stepDone === 2 && (
+                            <button
+                              onClick={() => handleConfirmInstallment(p, 3)}
+                              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-gold text-navy-obsidian text-xs font-semibold"
+                            >
+                              <Ticket className="w-3.5 h-3.5" /> 3.ª (25 €) & Emitir Bilhete
+                            </button>
+                          )}
+                        </td>
+                      </tr>
+                    );
+                  })}
                 </tbody>
               </table>
             </div>
