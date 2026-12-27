@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Html5QrcodeScanner } from 'html5-qrcode';
-import { CheckCircle2, XCircle, AlertTriangle, QrCode } from 'lucide-react';
+import { Html5Qrcode } from 'html5-qrcode';
+import { CheckCircle2, XCircle, AlertTriangle } from 'lucide-react';
 import { supabase } from '@/lib/supabase';
 
 interface ScanResult {
@@ -16,7 +16,8 @@ export const CheckInScannerPage: React.FC = () => {
   const [manualCode, setManualCode] = useState('');
   const [result, setResult] = useState<ScanResult | null>(null);
   const [loading, setLoading] = useState(false);
-  const scannerRef = useRef<Html5QrcodeScanner | null>(null);
+  const [cameraError, setCameraError] = useState<string | null>(null);
+  const qrRef = useRef<Html5Qrcode | null>(null);
 
   const validateToken = async (token: string) => {
     if (!token.trim() || loading) return;
@@ -34,21 +35,26 @@ export const CheckInScannerPage: React.FC = () => {
   };
 
   useEffect(() => {
-    const scanner = new Html5QrcodeScanner(
-      'qr-reader',
-      { fps: 10, qrbox: { width: 250, height: 250 } },
-      false
-    );
-    scanner.render(
-      (decodedText) => {
-        validateToken(decodedText);
-      },
-      () => {}
-    );
-    scannerRef.current = scanner;
+    const html5Qr = new Html5Qrcode('qr-reader');
+    qrRef.current = html5Qr;
+
+    html5Qr
+      .start(
+        { facingMode: 'environment' },
+        { fps: 10, qrbox: { width: 250, height: 250 } },
+        (decodedText) => {
+          validateToken(decodedText);
+        },
+        () => {}
+      )
+      .catch(() => {
+        setCameraError('Não foi possível abrir a câmara traseira. Verifica as permissões do navegador.');
+      });
 
     return () => {
-      scanner.clear().catch(() => {});
+      if (html5Qr.isScanning) {
+        html5Qr.stop().catch(() => {});
+      }
     };
   }, []);
 
@@ -68,6 +74,9 @@ export const CheckInScannerPage: React.FC = () => {
 
         <div className="gala-card rounded-2xl p-4 overflow-hidden">
           <div id="qr-reader" className="w-full rounded-xl overflow-hidden" />
+          {cameraError && (
+            <p className="text-xs text-red-300 text-center mt-3">{cameraError}</p>
+          )}
         </div>
 
         <form
