@@ -343,6 +343,7 @@ export const AdminDashboardPage: React.FC = () => {
                               <Ticket className="w-3.5 h-3.5" /> Emitir Bilhete
                             </button>
                           )}
+                        </td>
                         <td className="py-3.5 px-4 text-right space-x-1.5">
                           {stepDone === 0 && (
                             <button
@@ -376,6 +377,7 @@ export const AdminDashboardPage: React.FC = () => {
                               <Ticket className="w-3.5 h-3.5" /> Emitir Bilhete
                             </button>
                           )}
+                        </td>
                       </tr>
                     );
                   })}
