@@ -273,20 +273,24 @@ export const AdminDashboardPage: React.FC = () => {
                       </td>
                       <td className="py-3.5 px-4">{r.status}</td>
                       <td className="py-3.5 px-4 text-right space-x-2">
-                        <button
-                          onClick={() => handleRegistrationStatus(r.id, 'approved')}
-                          className="p-2 rounded-lg bg-emerald-500/15 text-emerald-300 hover:bg-emerald-500/25"
-                          title="Aprovar"
-                        >
-                          <Check className="w-4 h-4" />
-                        </button>
-                        <button
-                          onClick={() => handleRegistrationStatus(r.id, 'rejected')}
-                          className="p-2 rounded-lg bg-red-500/15 text-red-300 hover:bg-red-500/25"
-                          title="Rejeitar"
-                        >
-                          <X className="w-4 h-4" />
-                        </button>
+                        {r.status !== 'approved' && (
+                          <>
+                            <button
+                              onClick={() => handleRegistrationStatus(r.id, 'approved')}
+                              className="p-2 rounded-lg bg-emerald-500/15 text-emerald-300 hover:bg-emerald-500/25"
+                              title="Aprovar"
+                            >
+                              <Check className="w-4 h-4" />
+                            </button>
+                            <button
+                              onClick={() => handleRegistrationStatus(r.id, 'rejected')}
+                              className="p-2 rounded-lg bg-red-500/15 text-red-300 hover:bg-red-500/25"
+                              title="Rejeitar"
+                            >
+                              <X className="w-4 h-4" />
+                            </button>
+                          </>
+                        )}
                       </td>
                     </tr>
                   ))}
