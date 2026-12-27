@@ -18,9 +18,11 @@ export const CheckInScannerPage: React.FC = () => {
   const [loading, setLoading] = useState(false);
   const [cameraError, setCameraError] = useState<string | null>(null);
   const qrRef = useRef<Html5Qrcode | null>(null);
+  const pausedRef = useRef(false);
 
   const validateToken = async (token: string) => {
-    if (!token.trim() || loading) return;
+    if (!token.trim() || loading || pausedRef.current) return;
+    pausedRef.current = true;
     setLoading(true);
     const { data, error } = await supabase.rpc('validate_and_checkin_ticket', {
       p_qr_token: token.trim(),
@@ -120,6 +122,16 @@ export const CheckInScannerPage: React.FC = () => {
             {result.ticket_code && (
               <p className="font-mono text-xs opacity-75 pt-1">Bilhete: {result.ticket_code}</p>
             )}
+            <button
+              type="button"
+              onClick={() => {
+                setResult(null);
+                pausedRef.current = false;
+              }}
+              className="mt-4 w-full py-3 rounded-xl bg-gold text-navy-obsidian font-semibold text-xs uppercase tracking-[0.2em] hover:bg-gold-light transition-colors"
+            >
+              Ler Próximo Bilhete
+            </button>
           </div>
         )}
       </div>
