@@ -61,7 +61,7 @@ export const CheckInScannerPage: React.FC = () => {
   const statusStyles = {
     GREEN: 'bg-emerald-500/20 border-emerald-400 text-emerald-200',
     RED: 'bg-red-500/20 border-red-400 text-red-200',
-    ORANGE: 'bg-amber-500/20 border-amber-400 text-amber-200',
+    ORANGE: 'bg-red-500/20 border-red-400 text-red-200',
   };
 
   return (
