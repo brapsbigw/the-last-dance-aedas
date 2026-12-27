@@ -335,14 +335,6 @@ export const AdminDashboardPage: React.FC = () => {
                         <td className="py-3.5 px-4">{p.amount != null ? `${p.amount} €` : '60 €'}</td>
                         <td className="py-3.5 px-4">
                           {stepDone === 3 ? 'Pago (3/3)' : stepDone === 2 ? '2/3 (35 €)' : stepDone === 1 ? '1/3 (10 €)' : 'Pendente (0/3)'}
-                          {stepDone === 3 && (
-                            <button
-                              onClick={() => handleConfirmInstallment(p, 3)}
-                              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-gold/40 text-gold text-xs font-semibold hover:bg-gold/10"
-                            >
-                              <Ticket className="w-3.5 h-3.5" /> Emitir Bilhete
-                            </button>
-                          )}
                         </td>
                         <td className="py-3.5 px-4 text-right space-x-1.5">
                           {stepDone === 0 && (
