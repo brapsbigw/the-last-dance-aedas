@@ -159,13 +159,24 @@ export const Navbar: React.FC = () => {
                       Área Pessoal
                     </Link>
                     {adminRole && (
-                      <Link
-                        to="/admin"
-                        onClick={() => setMobileOpen(false)}
-                        className="w-full text-center py-3 rounded-lg border border-gold/40 text-gold text-xs uppercase tracking-wider"
-                      >
-                        Painel Administrativo
-                      </Link>
+                      <>
+                        <Link
+                          to="/admin"
+                          onClick={() => setMobileOpen(false)}
+                          className="w-full text-center py-3 rounded-lg border border-gold/40 text-gold text-xs uppercase tracking-wider"
+                        >
+                          Painel Administrativo
+                        </Link>
+                        {(adminRole === 'superadmin' || adminRole === 'admin' || adminRole === 'checkin_team') && (
+                          <Link
+                            to="/checkin"
+                            onClick={() => setMobileOpen(false)}
+                            className="w-full text-center py-3 rounded-lg border border-ivory/25 text-ivory text-xs uppercase tracking-wider"
+                          >
+                            Entradas (Scanner QR)
+                          </Link>
+                        )}
+                      </>
                     )}
                     <button
                       onClick={() => {
