@@ -98,9 +98,12 @@ export const AdminDashboardPage: React.FC = () => {
           confirmed_at: new Date().toISOString(),
         })
         .eq('id', payment.id);
-      await supabase.rpc('issue_ticket_for_registration', {
+      const { error: ticketErr } = await supabase.rpc('issue_ticket_for_registration', {
         p_registration_id: payment.registration_id,
       });
+      if (ticketErr) {
+        alert('Erro ao emitir bilhete: ' + ticketErr.message);
+      }
     }
     await logAudit(`confirm_installment_${step}`, 'payments', payment.id, { step });
     loadAll();
